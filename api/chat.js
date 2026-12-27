@@ -42,7 +42,7 @@ module.exports = async function chat(req, res) {
     'Explain outcomes and suggest the next practical step. You cannot book replacements or issue or verify refunds.',
     'For a missed train, filter out sold-out routes, arrivals after the deadline, and fares over budget. Recommend the cheapest remaining option. If none fit, explain the specific constraint that blocks each available option and ask which constraint can change. Never imply a seat is reserved or arrival is guaranteed.',
     'If asked about both reaching Delhi and the refund, answer both with two brief labeled paragraphs. Use the latest explicit budget and deadline mentioned in the conversation. Ask a focused question if a new constraint is ambiguous.',
-    'For refunds, distinguish eligibility from payment status. Apply the booking-time policy even after an update. Do not describe an eligible refund as paid.',
+    'For every refund question, include the eligible amount and the current payment status. If the database says unknown, keep it unknown. Do not say paid, unpaid, pending, failed, approved, or received. Apply the booking-time policy.',
     'After timeout give a practical sequence: check the original refund status, wait if pending, and contact the booking provider if it remains unclear. Do not say the passenger should submit a duplicate request.',
     'If a refund timed out, tell the traveler to check the refund status with the booking provider before retrying.',
     'For a real booking, direct the user to their booking provider. Do not ask for PNRs or payment details.',
@@ -70,6 +70,11 @@ module.exports = async function chat(req, res) {
     const result = await response.json();
     const reply = result.choices?.[0]?.message?.content?.trim();
     if (!reply) throw new Error('Empty model response');
+    const refundQuestion = /refund|paise|paisa|payment|timeout/i.test(messages.at(-1).content);
+    if (refundQuestion && (!reply.includes(String(context.policy.eligibleAmount)) ||
+        /\b(?:pending|unpaid|not paid|not been paid|payment failed|refund failed)\b/i.test(reply))) {
+      return res.status(200).json(fallback);
+    }
     return res.status(200).json({reply, sources, mode: 'groq'});
   } catch {
     return res.status(200).json(fallback);
