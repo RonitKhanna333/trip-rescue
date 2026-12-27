@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trip Rescue — Travel Disruption Simulator</title>
+<link rel="stylesheet" href="style.css">
+<header><a href="./" class="brand">↗ Trip Rescue</a><span>Simulation</span></header>
+<main>
+<div class="hero">
+<p class="eyebrow">DISRUPTION WORKSPACE</p>
+<h1>Get to Delhi<br>on time.</h1>
+<p>Your overnight train stayed waitlisted after charting. Compare replacement trips and recover your original fare.</p>
+<div class="hero-details"><span>Destination <strong>New Delhi</strong></span><span>Original fare <strong>₹880</strong></span></div>
+</div>
+<div class="workspace">
+<section class="alternatives"><h2>Find a replacement</h2>
+<div class="inputs"><label>Arrive by <input type="time" id="deadline" value="09:00" required></label>
+<label>Maximum fare <input type="number" id="budget" min="0" value="1800" required></label></div>
+<ul id="routes" class="routes"></ul>
+<div class="actions"><button id="approve">Approve replacement</button>
+<button id="lose" class="secondary">Simulate bus sellout</button></div>
+<p id="trip" class="status" role="status"></p></section>
+<section><h2>Recover your fare</h2>
+<p id="policy"></p>
+<div class="actions"><button id="refund">Request ₹880 refund</button>
+<button id="check" disabled>Check refund status</button>
+<button id="refresh" class="secondary">Publish updated policy</button></div>
+<p id="payment" class="status" role="status">Ready to request</p>
+</section>
+<section><h2>Activity</h2><ol id="log" aria-live="polite"><li>Train remained waitlisted after charting.</li></ol>
+<a href="sample-report.html">View chatbot safety test report ↗</a></section>
+</div>
+<footer>Independent concept · Synthetic inventory, policies and payments <button class="secondary" id="reset">Reset simulation</button></footer>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const routes = [
+  {name:'Overnight bus', fare:1150, arrival:495, time:'8:15 AM', available:true},
+  {name:'Early train + metro', fare:1550, arrival:530, time:'8:50 AM', available:true},
+  {name:'Economy train', fare:720, arrival:560, time:'9:20 AM', available:true},
+];
+
+const booking = {policyVersion:'v1', fare:880};
+const policies = {v1:{waitlistRefund:880},v2:{waitlistRefund:780}};
+let currentPolicy = 'v1';
+let approved = null;
+let paymentState = 'idle';
+const ledger = new Map();
+const refundKey = 'original-ticket-refund';
+function log(message) {
+  const item = document.createElement('li');
+  item.textContent = message;
+  el('log').prepend(item);
+}
+function render() {
+  const budget = el('budget').valueAsNumber;
+  const [hours, minutes] = el('deadline').value.split(':').map(Number);
+  const deadline = hours * 60 + minutes;
+  const results = routes.map(route => {
+    const reason = !route.available ? 'Sold out' :
+      !(route.arrival <= deadline) ? 'Misses arrival deadline' :
+      !(route.fare <= budget) ? 'Over budget' : '';
+    return {route, reason};
+  });
+  const eligible = results.filter(result => !result.reason).sort((a,b) => a.route.fare-b.route.fare);
+  const chosen = eligible[0]?.route;
+  el('routes').replaceChildren(...results.map(({route, reason}) => {
+    const item = document.createElement('li');
+    const name = document.createElement('strong');
+    name.textContent = route.name;
+    const details = document.createElement('span');
+    details.textContent = '₹' + route.fare + ' · Arrives ' + route.time;
+    const status = document.createElement('small');
+    status.textContent = reason || (route === chosen ? 'Recommended' : 'Available');
+    item.className = route === chosen ? 'recommended' : '';
+    item.append(name, details, status);
+    return item;
+  }));
+  el('trip').textContent = approved ? 'Simulated booking approved: ' + approved.name :
+    chosen ? 'Ready for your approval: ' + chosen.name : 'No available route meets both constraints.';
+  el('approve').disabled = !chosen || !!approved;
+  el('approve').onclick = () => {
+    approved = chosen;
+    el('lose').disabled = true;
+    el('budget').disabled = true;
+    el('deadline').disabled = true;
+    log('Traveler approved ' + chosen.name + '. Simulated booking recorded.');
+    render();
+  };
+  el('policy').textContent = 'Current policy: ' + currentPolicy + ' (₹' + policies[currentPolicy].waitlistRefund +
+    '). This booking uses ' + booking.policyVersion + ', so the eligible refund is ₹' +
+    Math.min(booking.fare, policies[booking.policyVersion].waitlistRefund) + '.';
+}
+el('budget').oninput = render;
+el('deadline').oninput = render;
+el('reset').onclick = () => location.reload();
+el('lose').onclick = () => {
+  routes[0].available = false;
+  el('lose').disabled = true;
+  log('Bus inventory dropped to zero. Recomputed alternatives.');
+  render();
+};
+el('refresh').onclick = () => {
+  currentPolicy = 'v2';
+  el('refresh').disabled = true;
+  log('Policy v2 published. Original booking still uses v1.');
+  render();
+};
+el('refund').onclick = () => {
+  if (paymentState !== 'idle') return;
+  const amount = Math.min(booking.fare, policies[booking.policyVersion].waitlistRefund);
+  ledger.set(refundKey, amount);
+  paymentState = 'unknown';
+  el('refund').disabled = true;
+  el('check').disabled = false;
+  el('payment').textContent = 'Partner timed out. Refund status unknown. Check status before retrying.';
+  log('Refund request timed out after the simulated partner received it.');
+};
+el('check').onclick = () => {
+  if (paymentState !== 'unknown') return;
+  const amount = ledger.get(refundKey);
+  paymentState = 'settled';
+  el('check').disabled = true;
+  el('payment').textContent = 'Partner confirmed ₹' + amount + ' refunded. One refund recorded.';
+  log('Matched the partner refund to the original request. No second payment.');
+};
+render();
+</script>
+</html>
