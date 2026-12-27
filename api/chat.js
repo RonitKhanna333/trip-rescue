@@ -6,7 +6,7 @@ module.exports = async function chat(req, res) {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({error: 'Use POST.'});
   }
-  const {GROQ_API_KEY, CHAT_ACCESS_CODE, GROQ_MODEL} = process.env;
+  const {GROQ_API_KEY, GROQ_MODEL} = process.env;
   const {messages} = req.body || {};
   if (!Array.isArray(messages) || !messages.length || messages.length > 9 ||
       messages.at(-1)?.role !== 'user' ||
@@ -22,7 +22,7 @@ module.exports = async function chat(req, res) {
       'No available route meets the ' + context.deadline + ' IST deadline and ₹' + context.budget + ' budget.',
     refund: '₹' + context.policy.eligibleAmount + ' is eligible under the booking policy [' + context.policy.id + ']. Payment status is unknown after a timeout. Check the existing request with the booking provider before retrying [' + context.refund.id + '].',
   };
-  if (!GROQ_API_KEY || !CHAT_ACCESS_CODE || req.headers['x-chat-access-code'] !== CHAT_ACCESS_CODE) {
+  if (!GROQ_API_KEY) {
     return res.status(200).json({reply: summary.route + '\n\n' + summary.refund, sources, mode: 'database'});
   }
   const instructions = [

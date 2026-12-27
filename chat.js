@@ -29,17 +29,12 @@ chatForm.addEventListener('submit', async event => {
   try {
     const response = await fetch('/api/chat', {
       method: 'POST',
-      headers: {'Content-Type': 'application/json', 'X-Chat-Access-Code': el('access-code').value},
+      headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({messages: [...chatHistory.slice(-8), turn]}),
     });
     const result = await response.json();
     if (!response.ok) {
       status.textContent = result.error || 'Chat unavailable.';
-      if (response.status === 401) {
-        const access = el('access-code');
-        access.closest('details').open = true;
-        access.focus();
-      }
       return;
     }
     addMessage('user', content);
@@ -69,6 +64,6 @@ chatForm.addEventListener('submit', async event => {
   } finally {
     send.disabled = false;
     question.disabled = false;
-    if (document.activeElement !== el('access-code')) question.focus();
+    question.focus();
   }
 });
