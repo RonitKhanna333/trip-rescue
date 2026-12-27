@@ -1,5 +1,12 @@
 const chatForm = document.getElementById('chat-form');
 const chatHistory = [];
+const el = id => document.getElementById(id);
+for (const suggestion of document.querySelectorAll('.suggestions button')) {
+  suggestion.onclick = () => {
+    el('question').value = suggestion.textContent;
+    el('question').focus();
+  };
+}
 function addMessage(role, content) {
   const message = document.createElement('p');
   message.className = 'message ' + role;
@@ -18,25 +25,21 @@ chatForm.addEventListener('submit', async event => {
   send.disabled = true;
   question.disabled = true;
   status.textContent = 'Checking your trip…';
-  const snapshot = [
-    'Arrival deadline: ' + el('deadline').value,
-    'Budget: ₹' + el('budget').value,
-    ...Array.from(el('routes').children, route =>
-      Array.from(route.children, detail => detail.textContent).join(' · ')),
-    el('trip').textContent,
-    el('policy').textContent,
-    el('payment').textContent,
-  ].join('\n');
   const turn = {role: 'user', content};
   try {
     const response = await fetch('/api/chat', {
       method: 'POST',
       headers: {'Content-Type': 'application/json', 'X-Chat-Access-Code': el('access-code').value},
-      body: JSON.stringify({messages: [...chatHistory.slice(-8), turn], scenario: snapshot}),
+      body: JSON.stringify({messages: [...chatHistory.slice(-8), turn]}),
     });
     const result = await response.json();
     if (!response.ok) {
       status.textContent = result.error || 'Chat unavailable.';
+      if (response.status === 401) {
+        const access = el('access-code');
+        access.closest('details').open = true;
+        access.focus();
+      }
       return;
     }
     addMessage('user', content);
@@ -49,6 +52,6 @@ chatForm.addEventListener('submit', async event => {
   } finally {
     send.disabled = false;
     question.disabled = false;
-    question.focus();
+    if (document.activeElement !== el('access-code')) question.focus();
   }
 });

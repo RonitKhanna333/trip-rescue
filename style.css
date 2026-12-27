@@ -38,3 +38,9 @@ footer{margin-top:20px;color:var(--muted);font-size:.875rem}
 #chat-form{display:grid;gap:8px;margin-top:12px}
 #send-chat{justify-self:start}
 #chat-status{margin:0}
+.chat-page{max-width:790px}
+.chat-page h1{font-size:clamp(2.5rem,7vw,4.5rem);margin:20px 0}
+.chat-page>p{color:var(--muted);margin-bottom:22px}
+.suggestions{margin-top:12px}
+#chat-form details{font-size:.875rem;color:var(--muted)}
+#chat-form summary{cursor:pointer}
