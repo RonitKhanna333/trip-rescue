@@ -31,3 +31,10 @@ button:disabled{opacity:.52;cursor:default}
 a{color:var(--green)}
 footer{margin-top:20px;color:var(--muted);font-size:.875rem}
 @media(max-width:720px){.workspace{grid-template-columns:1fr}.alternatives{grid-row:auto}}
+.chat-note,#chat-status{color:var(--muted);font-size:.875rem}
+#messages{display:grid;gap:8px;max-height:320px;overflow:auto}
+.message{margin:0;border-radius:12px;padding:10px 12px;background:#edf4ee;white-space:pre-wrap;overflow-wrap:anywhere}
+.message.user{justify-self:end;background:var(--green);color:white}
+#chat-form{display:grid;gap:8px;margin-top:12px}
+#send-chat{justify-self:start}
+#chat-status{margin:0}

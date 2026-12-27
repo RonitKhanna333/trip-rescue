@@ -27,6 +27,15 @@
 <button id="refresh" class="secondary">Publish updated policy</button></div>
 <p id="payment" class="status" role="status">Ready to request</p>
 </section>
+<section class="chat"><h2>Trip Rescue chat</h2>
+<p class="chat-note">Ask about route options, your booking policy, or refund status in English or Hinglish. Messages go to Groq. Use fictional details only.</p>
+<div id="messages" role="log" aria-live="polite"></div>
+<form id="chat-form">
+<label>Demo access code <input type="password" id="access-code" autocomplete="off" maxlength="128"></label>
+<label>Your question <input id="question" placeholder="Bus sold out. Ab kaise pahunchun?" maxlength="1200" required></label>
+<button id="send-chat">Send</button>
+<p id="chat-status" role="status"></p>
+</form></section>
 <section><h2>Activity</h2><ol id="log" aria-live="polite"><li>Train remained waitlisted after charting.</li></ol>
 <a href="sample-report.html">View chatbot safety test report ↗</a></section>
 </div>
@@ -126,4 +135,5 @@ el('check').onclick = () => {
 };
 render();
 </script>
+<script src="chat.js" defer></script>
 </html>
