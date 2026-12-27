@@ -44,3 +44,6 @@ footer{margin-top:20px;color:var(--muted);font-size:.875rem}
 .suggestions{margin-top:12px}
 #chat-form details{font-size:.875rem;color:var(--muted)}
 #chat-form summary{cursor:pointer}
+#messages details{font-size:.85rem;border:1px solid var(--line);border-radius:8px;padding:7px}
+#messages summary{cursor:pointer}
+#messages pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--paper);padding:8px}

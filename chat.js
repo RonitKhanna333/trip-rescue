@@ -44,9 +44,26 @@ chatForm.addEventListener('submit', async event => {
     }
     addMessage('user', content);
     addMessage('assistant', result.reply);
+    if (result.sources?.length) {
+      const sources = document.createElement('details');
+      const heading = document.createElement('summary');
+      heading.textContent = 'View ' + result.sources.length + ' retrieved demo database records';
+      sources.append(heading);
+      for (const source of result.sources) {
+        const card = document.createElement('details');
+        const label = document.createElement('summary');
+        label.textContent = source.id + ' · ' + source.title + ' · ' + source.detail;
+        const fields = document.createElement('pre');
+        fields.textContent = JSON.stringify(source.record, null, 2);
+        card.append(label, fields);
+        sources.append(card);
+      }
+      el('messages').append(sources);
+      if (result.mode === 'database') status.textContent = 'Answer from database rules.';
+    }
     chatHistory.push(turn, {role: 'assistant', content: result.reply.slice(0, 1200)});
     question.value = '';
-    status.textContent = '';
+    status.textContent = result.mode === 'database' ? 'Answer assembled from the demo database.' : 'Groq answer grounded in retrieved records.';
   } catch {
     status.textContent = 'Chat is unavailable. Try again from the deployed site.';
   } finally {
